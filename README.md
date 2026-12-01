@@ -54,5 +54,3 @@ Este prototipo guarda usuarios, credenciales, desafíos y sesiones solo en memor
 - Molina: revisar e implementar la API/backend.
 - Torres: revisar e implementar interfaz y flujo del navegador.
 - Laglaguano: ampliar políticas contextuales y preparar las capturas de pruebas.
-
-Este es el punto de partida. Antes de publicar, el equipo debe revisar el código, ejecutar el flujo en el equipo de exposición y completar las capturas y el reporte.
