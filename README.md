@@ -43,9 +43,6 @@ Abre `http://localhost:3000`. Para este ejemplo, el RP ID es `localhost` y el or
 | GET | `/api/access/data` | Aplicar regla contextual de acceso |
 | POST | `/api/logout` | Cerrar sesión de demostración |
 
-## Limitaciones que deben explicar
-
-Este prototipo guarda usuarios, credenciales, desafíos y sesiones solo en memoria; se borran al reiniciar. La decisión Zero Trust usa un encabezado que el cliente puede manipular y la hora local del servidor: son señales simuladas para el taller, no controles adecuados para producción. El token de sesión también se conserva solo en memoria de la página. No subir secretos ni datos personales al repositorio.
 
 ## Responsables propuestos
 
