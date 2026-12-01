@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Passwordless + Zero Trust</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="https://unpkg.com/@simplewebauthn/browser@14.0.0/dist/bundle/index.umd.min.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="card">
+      <p class="eyebrow">Taller académico · WebAuthn / FIDO2</p>
+      <h1>Acceso sin contraseña</h1>
+      <p>Registra una credencial de este dispositivo y úsala para iniciar sesión.</p>
+      <label for="username">Usuario</label>
+      <input id="username" autocomplete="username" placeholder="ej. reyes" minlength="3" maxlength="40">
+      <div class="actions">
+        <button id="register">Registrar dispositivo</button>
+        <button id="login" class="secondary">Iniciar sesión</button>
+      </div>
+      <section class="policy">
+        <h2>Prueba Zero Trust</h2>
+        <label class="check"><input id="trusted" type="checkbox" checked> Simular dispositivo confiable</label>
+        <button id="protected" class="secondary">Solicitar dato protegido</button>
+      </section>
+      <button id="logout" class="link">Cerrar sesión</button>
+      <pre id="status" role="status" aria-live="polite">Escribe un usuario para comenzar.</pre>
+    </main>
+  </body>
+</html>
