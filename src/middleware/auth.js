@@ -35,8 +35,8 @@ export function requireCredentialPayload(req, res, next) {
 
 export function extractBearerToken(req) {
   const header = req.get('authorization') || '';
-  const match = header.match(/^Bearer\s+(.+)$/i);
-  return match ? match[1].trim() : '';
+  const match = header.match(/^Bearer\s+(\S+)$/i);
+  return match ? match[1] : '';
 }
 
 export function requireSession(req, res, next) {

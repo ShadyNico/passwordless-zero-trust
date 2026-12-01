@@ -114,3 +114,9 @@ export function deleteSession(token) {
   if (!token) return false;
   return sessions.delete(token);
 }
+
+// Adaptador compatible con authorizeAccess (src/zero-trust.js) respetando el TTL.
+export const sessionStore = {
+  get: getSession,
+  delete: deleteSession,
+};
