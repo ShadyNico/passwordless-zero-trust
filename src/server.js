@@ -2,6 +2,7 @@ import express from 'express';
 import { randomBytes, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { authorizeAccess, canonicalIP } from './zero-trust.js';
 import {
   generateAuthenticationOptions,
   generateRegistrationOptions,
@@ -139,7 +140,8 @@ app.post('/api/login/verify', requireUsername, async (req, res, next) => {
 
     credential.counter = verification.authenticationInfo.newCounter;
     const token = randomUUID();
-    sessions.set(token, { username, createdAt: Date.now() });
+    sessions.set(token, { username, createdAt: Date.now(), ip: canonicalIP(req.socket.remoteAddress) });
+    res.set('Cache-Control', 'no-store');
     res.json({ verified: true, token, message: `Sesión iniciada para ${username}.` });
   } catch (error) {
     next(error);
@@ -147,23 +149,14 @@ app.post('/api/login/verify', requireUsername, async (req, res, next) => {
 });
 
 app.get('/api/access/data', (req, res) => {
-  const token = (req.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  const session = sessions.get(token);
-  if (!session) return res.status(401).json({ error: 'Inicia sesión con WebAuthn primero.' });
-
-  // Política didáctica: el cliente envía el estado simulado del dispositivo.
-  // En un sistema real, no se confiaría en un encabezado controlado por el usuario.
-  const deviceTrusted = req.get('x-device-trusted') === 'true';
-  const localHour = new Date().getHours();
-  const withinAllowedHours = localHour >= 8 && localHour < 20;
-  if (!deviceTrusted || !withinAllowedHours) {
-    return res.status(403).json({
-      decision: 'DENY',
-      error: 'Política Zero Trust: el dispositivo no es confiable o el horario está fuera del rango permitido.',
-      context: { deviceTrusted, withinAllowedHours, localHour },
-    });
-  }
-  res.json({ decision: 'ALLOW', username: session.username, data: 'Contenido de demostración protegido.' });
+  const token = req.get('authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1];
+  const { status, body } = authorizeAccess(sessions, token, {
+    address: req.socket.remoteAddress,
+    deviceHeader: req.get('x-device-trusted'),
+  });
+  res.set('Cache-Control', 'no-store');
+  if (status === 200) body.data = 'Contenido de demostración protegido.';
+  res.status(status).json(body);
 });
 
 app.post('/api/logout', (req, res) => {
