@@ -10,8 +10,8 @@ Una credencial WebAuthn se crea para un RP ID (identificador de la parte confiab
 
 1. El usuario solicita registrar un dispositivo. El servidor genera opciones de registro, entre ellas un desafío aleatorio de un solo uso, el RP ID y los datos de la cuenta. En esta aplicación, la ruta `POST /api/register/options` produce las opciones.
 2. El navegador llama a `navigator.credentials.create()` con esas opciones. El autenticador verifica localmente al usuario —por ejemplo, con biometría o PIN— y crea una credencial vinculada al RP ID.
-3. El autenticador produce la clave pública y una respuesta de registro; firma los datos de cliente que incluyen el desafío y el origen de la solicitud. La clave privada permanece en el autenticador.
-4. El navegador entrega la respuesta al servidor. Este comprueba que el desafío coincida con el que generó y que no haya expirado, valida el origen esperado, el RP ID y la respuesta criptográfica, y guarda el identificador y la clave pública asociados al usuario.
+3. El autenticador crea el par de claves y entrega la clave pública en la respuesta de registro. La respuesta contiene los datos necesarios para validar el desafío y el origen; según el formato y la política de atestación, también puede incluir una firma de atestación. La clave privada permanece en el autenticador.
+4. El navegador entrega la respuesta al servidor. Este comprueba que el desafío coincida con el que generó y valida el origen esperado, el RP ID y la respuesta de registro; si todo es correcto, guarda el identificador y la clave pública asociados al usuario.
 
 En la aplicación del taller, `POST /api/register/verify` realiza esta comprobación con `expectedChallenge`, `expectedOrigin` y `expectedRPID`, y guarda la clave pública devuelta por la librería WebAuthn.
 
@@ -28,7 +28,7 @@ El desafío nuevo vincula la respuesta a una operación concreta y reduce la pos
 
 La credencial está vinculada al RP ID para el que se creó. El navegador y el autenticador usan el contexto del sitio al realizar la ceremonia; un sitio falso en otro dominio no puede pedir al autenticador una respuesta válida para el RP ID del sitio legítimo. Además, el servidor debe comprobar el origen exacto esperado y el RP ID, junto con el desafío y la firma. Por eso una página impostora no puede obtener una contraseña reutilizable ni hacer que una respuesta WebAuthn de otro origen sea aceptada simplemente reenviándola. Esta vinculación de dominio/origen es la defensa principal frente al phishing tradicional y a muchos ataques de intermediario en tiempo real. [W3C, seguridad de WebAuthn](https://www.w3.org/TR/2026/REC-webauthn-3-20260825/#sctn-same-origin)
 
-La protección depende de una implementación correcta: el servidor debe validar cada respuesta y no aceptar un origen, RP ID o desafío arbitrario. También se debe servir la aplicación en un contexto seguro (HTTPS; `localhost` es una excepción válida para desarrollo). La resistencia al phishing no protege por sí sola contra malware o código malicioso ejecutado en el origen legítimo, el robo de una sesión ya creada, el compromiso del dispositivo, ni mecanismos alternativos de acceso más débiles. Si se usa un RP ID que abarca subdominios, también importa proteger esos subdominios.
+La protección depende de una implementación correcta: el servidor debe validar cada respuesta y no aceptar un origen, RP ID o desafío arbitrario. También se debe servir la aplicación en un contexto seguro (HTTPS; `localhost` es una excepción válida para desarrollo). La resistencia al phishing no protege por sí sola contra malware o código malicioso ejecutado en el origen legítimo, el robo de una sesión ya creada, el compromiso del dispositivo ni mecanismos alternativos de acceso más débiles. Si se usa un RP ID que abarca subdominios, también importa proteger esos subdominios.
 
 ## Aplicación en el taller
 
