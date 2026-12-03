@@ -29,7 +29,7 @@ Abre `http://localhost:3000`. Para este ejemplo, el RP ID es `localhost` y el or
 
 ## Estructura
 
-Consulta el [informe de las pruebas Zero Trust con siete capturas](docs/capturas/README.md) para reproducir las decisiones de acceso. Ejecuta `npm test` para verificar la política y su integración con la ruta HTTP.
+Consulta las [capturas del frontend y de DevTools](docs/capturas/README.md) para reproducir las decisiones de acceso. Ejecuta `npm test` para verificar la política y su integración con la ruta HTTP.
 
 - `src/server.js` monta las rutas de Express. `src/routes/access.routes.js` aplica la política de `src/zero-trust.js` usando el almacén de sesiones de `src/store.js`.
 - `public/`: interfaz, lógica del navegador y estilos.

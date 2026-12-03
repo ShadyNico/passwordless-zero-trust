@@ -15,7 +15,24 @@ La ruta `GET /api/access/data` consulta la sesión y vuelve a evaluar los atribu
 
 El primer incumplimiento revoca el token. Solo la respuesta `200 ALLOW` incluye el campo `data`.
 
-## Evidencia del navegador
+## Prueba desde la interfaz
+
+Se pulsaron los botones de la aplicación en Chrome usando un autenticador virtual. En esta ejecución el servidor de prueba tenía el reloj fijado a las 12:00 de Guayaquil. Las horas del registro de actividad corresponden al reloj del navegador.
+
+1. [Dispositivo registrado](ui-01-registro.png). La página confirma que guardó la credencial y pide iniciar sesión.
+2. [Sesión iniciada](ui-02-login.png). Aparece el usuario en la barra superior y se habilita **Solicitar recurso protegido**.
+3. Con **Dispositivo confiable** activado, la interfaz muestra el contenido protegido y el mensaje verde **Acceso permitido (ALLOW)**.
+
+   ![Pantalla con el interruptor activado y el recurso permitido](ui-03-permitido.png)
+
+4. Al desactivar el interruptor y solicitar el mismo recurso, aparece **Acceso denegado (DENY)**. El servidor revoca el token en ese momento. La barra superior aún muestra la sesión como activa hasta la siguiente consulta.
+
+   ![Pantalla con el interruptor desactivado y el mensaje de revocación](ui-04-denegado.png)
+
+5. [Intento con la sesión revocada](ui-05-sesion-revocada.png). Al reactivar el interruptor y volver a solicitar el recurso, el servidor responde 401. La interfaz indica **Sesión no iniciada** y deshabilita el botón.
+6. [Acceso recuperado](ui-06-recuperado.png). Tras pulsar **Iniciar sesión** y pedir el recurso otra vez, vuelve a mostrarse el contenido. También se comprobó que **Cerrar sesión** deshabilita el acceso.
+
+## Evidencia de red en DevTools
 
 Las pruebas usaron el panel **Network** y la aplicación en `http://localhost:31849`. En las capturas 01 a 06 se fijó el reloj únicamente del proceso Node de pruebas a las 12:00 de Guayaquil. En la captura 07 se arrancó otra instancia con la hora real, después de las 20:00. Ambas ejecuciones utilizaron la misma política.
 
