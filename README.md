@@ -24,11 +24,14 @@ Abre `http://localhost:3000`. Para este ejemplo, el RP ID es `localhost` y el or
 3. Pulsa **Iniciar sesión** y vuelve a confirmar con el autenticador.
 4. Pulsa **Solicitar dato protegido** con el dispositivo simulado como confiable.
 5. Desmarca la casilla y repite para observar la denegación Zero Trust.
+   Vuelve a marcarla y repite: la sesión ya fue revocada. Para recuperar el acceso en horario permitido, inicia sesión otra vez.
 6. En DevTools > Network, observen los JSON intercambiados. No se envía la huella; el autenticador firma un desafío y el servidor verifica la respuesta con la clave pública.
 
 ## Estructura
 
-- `src/server.js`: API Express, generación y verificación WebAuthn, sesión y regla Zero Trust de demostración.
+Consulta el [informe de las pruebas Zero Trust con siete capturas](docs/capturas/README.md) para reproducir las decisiones de acceso. Ejecuta `npm test` para verificar la política y su integración con la ruta HTTP.
+
+- `src/server.js` monta las rutas de Express. `src/routes/access.routes.js` aplica la política de `src/zero-trust.js` usando el almacén de sesiones de `src/store.js`.
 - `public/`: interfaz, lógica del navegador y estilos.
 - `.env.example`: configuración local ilustrativa.
 
@@ -45,7 +48,7 @@ Abre `http://localhost:3000`. Para este ejemplo, el RP ID es `localhost` y el or
 
 ## Limitaciones que deben explicar
 
-Este prototipo guarda usuarios, credenciales, desafíos y sesiones solo en memoria; se borran al reiniciar. La decisión Zero Trust usa un encabezado que el cliente puede manipular y la hora local del servidor: son señales simuladas para el taller, no controles adecuados para producción. El token de sesión también se conserva solo en memoria de la página. No subir secretos ni datos personales al repositorio.
+El prototipo guarda usuarios, credenciales, desafíos y sesiones en memoria. Al reiniciar se borran. El servidor toma la IP de la conexión directa y evalúa la hora en `America/Guayaquil`. La casilla del navegador simula la confianza del dispositivo mediante un encabezado que el cliente puede modificar. El token se conserva en memoria de la página.
 
 ## Responsables propuestos
 
