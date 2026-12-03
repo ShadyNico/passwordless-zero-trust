@@ -5,27 +5,119 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Passwordless + Zero Trust</title>
     <link rel="stylesheet" href="/styles.css">
+    <!-- Librería acordada para el navegador: @simplewebauthn/browser (misma versión mayor que @simplewebauthn/server). -->
     <script src="https://unpkg.com/@simplewebauthn/browser@14.0.0/dist/bundle/index.umd.min.js" defer></script>
     <script src="/app.js" defer></script>
   </head>
   <body>
-    <main class="card">
-      <p class="eyebrow">Taller académico · WebAuthn / FIDO2</p>
-      <h1>Acceso sin contraseña</h1>
-      <p>Registra una credencial de este dispositivo y úsala para iniciar sesión.</p>
-      <label for="username">Usuario</label>
-      <input id="username" autocomplete="username" placeholder="ej. reyes" minlength="3" maxlength="40">
-      <div class="actions">
-        <button id="register">Registrar dispositivo</button>
-        <button id="login" class="secondary">Iniciar sesión</button>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.6 7.5 9.5 4.3-.9 7.5-4.9 7.5-9.5V6L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.8 12 2.2 2.2 4.3-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-finger" viewBox="0 0 24 24"><path d="M7 19.5c1-1.8 1.5-4 1.5-6.5a3.5 3.5 0 0 1 7 0c0 1.2-.1 2.4-.3 3.5M12 13c0 3.4-.8 6.2-2.3 8.3M5 16.5c.3-1.1.5-2.3.5-3.5a6.5 6.5 0 0 1 11.7-3.9M18.3 12.2c.1.3.2.5.2.8 0 2.7-.4 5.2-1.2 7.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </svg>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo"><svg><use href="#i-shield"/></svg></span>
+        <div>
+          <strong>Passwordless + Zero Trust</strong>
+          <small>Taller académico · WebAuthn / FIDO2</small>
+        </div>
       </div>
-      <section class="policy">
-        <h2>Prueba Zero Trust</h2>
-        <label class="check"><input id="trusted" type="checkbox" checked> Simular dispositivo confiable</label>
-        <button id="protected" class="secondary">Solicitar dato protegido</button>
+      <div class="session" aria-live="polite">
+        <span id="session-dot" class="dot"></span>
+        <span id="session-text">Sesión no iniciada</span>
+        <button id="logout" type="button" class="btn ghost sm" disabled>
+          <svg><use href="#i-out"/></svg> Cerrar sesión
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <div id="support" class="banner" role="alert" hidden></div>
+
+      <ol class="stepper" aria-label="Progreso">
+        <li id="step-register"><span class="num">1</span><span>Registrar dispositivo</span></li>
+        <li id="step-login"><span class="num">2</span><span>Iniciar sesión</span></li>
+        <li id="step-access"><span class="num">3</span><span>Evaluar acceso</span></li>
+      </ol>
+
+      <div class="grid">
+        <section class="panel">
+          <header class="panel-head">
+            <span class="icon"><svg><use href="#i-key"/></svg></span>
+            <div>
+              <h1>Autenticación sin contraseña</h1>
+              <p>Tu dispositivo firma un desafío del servidor. No se envían contraseñas ni datos biométricos.</p>
+            </div>
+          </header>
+
+          <form id="auth-form" novalidate>
+            <label for="username">Nombre de usuario</label>
+            <input id="username" name="username" autocomplete="username webauthn" placeholder="ej. reyes"
+                   minlength="3" maxlength="40" aria-describedby="username-help" required>
+            <small id="username-help" class="help">De 3 a 40 caracteres: letras, números, punto, guion o guion bajo.</small>
+
+            <div class="actions">
+              <button id="register" type="button" class="btn primary">
+                <svg><use href="#i-finger"/></svg> Registrar dispositivo
+              </button>
+              <button id="login" type="submit" class="btn outline">
+                <svg><use href="#i-key"/></svg> Iniciar sesión
+              </button>
+            </div>
+            <p class="hint">¿Primera vez? Registra el dispositivo y luego inicia sesión. Compatible con Windows Hello, Touch ID y llaves de seguridad.</p>
+          </form>
+        </section>
+
+        <section class="panel">
+          <header class="panel-head">
+            <span class="icon"><svg><use href="#i-shield"/></svg></span>
+            <div>
+              <h2>Política Zero Trust</h2>
+              <p>Cada solicitud se evalúa con señales de contexto antes de conceder acceso.</p>
+            </div>
+          </header>
+
+          <ul class="signals">
+            <li><span>Sesión WebAuthn</span><span id="sig-session" class="chip off">Inactiva</span></li>
+            <li>
+              <span>Dispositivo confiable <em>(simulado)</em></span>
+              <label class="switch">
+                <input id="trusted" type="checkbox" checked>
+                <span class="track"></span>
+                <span class="sr">Simular dispositivo confiable</span>
+              </label>
+            </li>
+            <li><span>Horario permitido <em>(08:00–20:00, servidor)</em></span><span id="sig-hours" class="chip neutral">Sin evaluar</span></li>
+          </ul>
+
+          <button id="protected" type="button" class="btn primary block" disabled>
+            <svg><use href="#i-lock"/></svg> Solicitar recurso protegido
+          </button>
+          <p id="protected-hint" class="hint">Disponible después de iniciar sesión.</p>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div id="status" class="status info" role="status" aria-live="polite">
+          <div>
+            <strong id="status-title">Listo</strong>
+            <p id="status-message">Escribe un nombre de usuario para comenzar.</p>
+          </div>
+          <details id="status-details" hidden>
+            <summary>Respuesta técnica</summary>
+            <pre id="status-json"></pre>
+          </details>
+        </div>
+
+        <h3 class="log-title">Registro de actividad</h3>
+        <ol id="log" class="log"><li class="empty">Sin actividad todavía.</li></ol>
       </section>
-      <button id="logout" class="link">Cerrar sesión</button>
-      <pre id="status" role="status" aria-live="polite">Escribe un usuario para comenzar.</pre>
+
+      <footer class="foot">Prototipo didáctico: usuarios, credenciales y sesiones se guardan solo en memoria.</footer>
     </main>
   </body>
 </html>
